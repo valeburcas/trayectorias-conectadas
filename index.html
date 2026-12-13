@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trayectorias conectadas</title>
+
+<style>
+:root {
+  --azul: #073B5C;
+  --azul-oscuro: #062A43;
+  --dorado: #EFB34E;
+  --turquesa: #15959D;
+  --blanco: #FFFFFF;
+  --gris: #F0F4F7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  color: var(--blanco);
+  background-color: var(--azul-oscuro);
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.contenedor {
+  max-width: 1100px;
+  margin: auto;
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.panel {
+  background: var(--azul);
+  border: 1px solid var(--turquesa);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.panel h2 {
+  color: var(--dorado);
+  font-size: 23px;
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+.subtitulo {
+  color: #C8DFE8;
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  margin-bottom: 10px;
+  border: 1px solid #37617A;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: .2s;
+}
+
+.opcion:hover {
+  background: #155471;
+  border-color: var(--turquesa);
+}
+
+.opcion:has(input:checked) {
+  background: #155471;
+  border-color: var(--dorado);
+}
+
+input[type="radio"] {
+  accent-color: var(--dorado);
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.acciones {
+  text-align: center;
+  margin-top: 24px;
+}
+
+button {
+  background: var(--dorado);
+  color: var(--azul-oscuro);
+  border: none;
+  border-radius: 30px;
+  padding: 15px 32px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  background: #FFD17D;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+#resultado {
+  display: none;
+  background: var(--gris);
+  color: var(--azul-oscuro);
+  border-radius: 14px;
+  padding: 30px;
+  margin-top: 20px;
+}
+
+.etiqueta {
+  color: #11767D;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+#resultado h2 {
+  font-size: 27px;
+  margin-top: 10px;
+}
+
+#resultado p {
+  line-height: 1.6;
+}
+
+.pasos {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.paso {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: white;
+  border-radius: 8px;
+  border-left: 4px solid var(--turquesa);
+  padding: 16px;
+}
+
+.numero {
+  font-weight: bold;
+  font-size: 21px;
+  color: #11767D;
+}
+
+.nota {
+  text-align: center;
+  font-size: 12px;
+  color: #B9D2DF;
+  margin-top: 18px;
+}
+
+@media (max-width: 700px) {
+  .columnas {
+    grid-template-columns: 1fr;
+  }
+
+  body {
+    padding: 12px;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="contenedor">
+
+<form id="selector">
+
+<div class="columnas">
+
+<section class="panel">
+
+<h2>Componente virtual</h2>
+
+<p class="subtitulo">
+¿En qué momento te encuentras?
+</p>
+
+<label class="opcion">
+<input type="radio" name="virtual" value="0">
+Aún no inicio los problemas de aprendizaje.
+</label>
+
+<label class="opcion">
+<input type="radio" name="virtual" value="1">
+Estoy desarrollando el Problema de Aprendizaje 1 (PA1).
+</label>
+
+<label class="opcion">
+<input type="radio" name="virtual" value="2">
+Estoy desarrollando el Problema de Aprendizaje 2 (PA2).
+</label>
+
+<label class="opcion">
+<input type="radio" name="virtual" value="3">
+Ya finalicé ambos problemas de aprendizaje.
+</label>
+
+</section>
+
+<section class="panel">
+
+<h2>Componente presencial</h2>
+
+<p class="subtitulo">
+¿En qué momento te encuentras?
+</p>
+
+<label class="opcion">
+<input type="radio" name="presencial" value="0">
+Aún no inicio las prácticas.
+</label>
+
+<label class="opcion">
+<input type="radio" name="presencial" value="1">
+Estoy en la sesión de laboratorio 1.
+</label>
+
+<label class="opcion">
+<input type="radio" name="presencial" value="2">
+Estoy en la sesión de laboratorio 2.
+</label>
+
+<label class="opcion">
+<input type="radio" name="presencial" value="3">
+Estoy en la sesión de laboratorio 3.
+</label>
+
+<label class="opcion">
+<input type="radio" name="presencial" value="4">
+Ya finalicé las prácticas.
+</label>
+
+</section>
+
+</div>
+
+<div class="acciones">
+<button type="submit" id="explorar" disabled>
+Explorar mi trayectoria →
+</button>
+</div>
+
+</form>
+
+<section id="resultado" aria-live="polite">
+
+<span class="etiqueta" id="etiqueta"></span>
+
+<h2 id="titulo"></h2>
+
+<p id="descripcion"></p>
+
+<div class="pasos" id="pasos"></div>
+
+<div class="acciones">
+<button type="button" onclick="reiniciar()">
+← Cambiar mi trayectoria
+</button>
+</div>
+
+</section>
+
+<p class="nota">
+Trayectorias conectadas | Física Electrónica · 100414
+<br>
+Prototipo de innovación didáctica
+</p>
+
+</main>
+
+<script>
+
+const selector = document.getElementById("selector");
+const explorar = document.getElementById("explorar");
+const resultado = document.getElementById("resultado");
+
+const trayectorias = {
+
+  "1-2": {
+    etiqueta: "TRAYECTORIA 01",
+    titulo: "Preparación experimental anticipada",
+    descripcion:
+      "Te encuentras desarrollando el PA1 y abordando la segunda sesión de laboratorio. Esta trayectoria te permitirá fortalecer los fundamentos de electrónica digital antes de realizar la práctica de sistemas lógicos combinacionales y establecer conexiones con el futuro PA2.",
+    pasos: [
+      "Explora los fundamentos de lógica combinacional.",
+      "Comprueba tus conocimientos sobre compuertas lógicas y tablas de verdad.",
+      "Prepárate para la experiencia experimental.",
+      "Relaciona la práctica con el futuro Problema de Aprendizaje 2."
+    ]
+  },
+
+  "2-1": {
+    etiqueta: "TRAYECTORIA 02",
+    titulo: "Del diseño a la experimentación",
+    descripcion:
+      "Te encuentras desarrollando el PA2 mientras avanzas en la primera sesión de laboratorio. Esta trayectoria te permitirá relacionar el diseño y la simulación de sistemas lógicos combinacionales con su futura implementación experimental en la segunda sesión.",
+    pasos: [
+      "Fortalece los fundamentos de lógica combinacional.",
+      "Diseña y simula sistemas lógicos combinacionales.",
+      "Predice e interpreta el comportamiento de los circuitos.",
+      "Establece conexiones con la futura experiencia experimental."
+    ]
+  }
+
+};
+
+selector.addEventListener("change", function() {
+
+  const virtual = document.querySelector(
+    'input[name="virtual"]:checked'
+  );
+
+  const presencial = document.querySelector(
+    'input[name="presencial"]:checked'
+  );
+
+  explorar.disabled = !(virtual && presencial);
+
+});
+
+selector.addEventListener("submit", function(evento) {
+
+  evento.preventDefault();
+
+  const virtual = document.querySelector(
+    'input[name="virtual"]:checked'
+  ).value;
+
+  const presencial = document.querySelector(
+    'input[name="presencial"]:checked'
+  ).value;
+
+  const clave = virtual + "-" + presencial;
+
+  const trayectoria = trayectorias[clave];
+
+  const pasos = document.getElementById("pasos");
+
+  pasos.innerHTML = "";
+
+  if (trayectoria) {
+
+    document.getElementById("etiqueta").textContent =
+      trayectoria.etiqueta;
+
+    document.getElementById("titulo").textContent =
+      trayectoria.titulo;
+
+    document.getElementById("descripcion").textContent =
+      trayectoria.descripcion;
+
+    trayectoria.pasos.forEach(function(texto, indice) {
+
+      const paso = document.createElement("div");
+
+      paso.className = "paso";
+
+      const numero = document.createElement("span");
+
+      numero.className = "numero";
+
+      numero.textContent = "0" + (indice + 1);
+
+      const contenido = document.createElement("span");
+
+      contenido.textContent = texto;
+
+      paso.appendChild(numero);
+      paso.appendChild(contenido);
+      pasos.appendChild(paso);
+
+    });
+
+  } else {
+
+    document.getElementById("etiqueta").textContent =
+      "PROTOTIPO DE INNOVACIÓN";
+
+    document.getElementById("titulo").textContent =
+      "Trayectoria en desarrollo";
+
+    document.getElementById("descripcion").textContent =
+      "Esta combinación forma parte de la arquitectura general del entorno. En esta versión demostrativa se han desarrollado dos trayectorias centradas en los sistemas lógicos combinacionales.";
+
+  }
+
+  selector.style.display = "none";
+
+  resultado.style.display = "block";
+
+  window.scrollTo(0, 0);
+
+});
+
+function reiniciar() {
+
+  selector.reset();
+
+  explorar.disabled = true;
+
+  resultado.style.display = "none";
+
+  selector.style.display = "block";
+
+  window.scrollTo(0, 0);
+
+}
+
+</script>
+
+</body>
+</html>
